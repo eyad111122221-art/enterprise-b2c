@@ -4,7 +4,7 @@ import { PageHeader } from "@/components/ui/states";
 import { KPICard, BarChart, DonutChart, ProgressBar } from "@/components/ui/Charts";
 import { fetchShippingDashboardStats } from "@/lib/services/shippingLogisticsService";
 import type { ShippingDashboardStats } from "@/lib/types";
-import { formatCurrency } from "@/lib/formatUtils";
+import { formatCurrency } from "@/lib/orderUtils";
 
 export default function ShippingDashboardPage() {
   const [stats, setStats] = useState<ShippingDashboardStats | null>(null);
