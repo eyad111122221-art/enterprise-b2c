@@ -3,12 +3,14 @@ import type { ShippingAdapter, ShipmentRate, ShippingCarrier } from "@/lib/types
 import { BostaAdapter } from "@/lib/adapters/BostaAdapter";
 import { AramexAdapter } from "@/lib/adapters/AramexAdapter";
 import { DhlAdapter } from "@/lib/adapters/DhlAdapter";
+import { MockShippingProvider } from "@/lib/adapters/MockShippingProvider";
 import { logActivity } from "@/lib/activityFeed";
 
 const adapterRegistry: Record<string, ShippingAdapter> = {
   bosta: new BostaAdapter(),
   aramex: new AramexAdapter(),
   dhl: new DhlAdapter(),
+  mock: new MockShippingProvider(),
 };
 
 export async function getEnabledShippingCarriers(): Promise<ShippingCarrier[]> {

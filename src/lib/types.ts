@@ -1040,7 +1040,10 @@ export interface OrderEvent {
   created_at: string;
 }
 
-export type ShipmentStatus = "preparing" | "shipped" | "in_transit" | "delivered" | "failed";
+export type ShipmentStatus =
+  | "pending" | "ready" | "picked_up" | "in_transit" | "out_for_delivery"
+  | "delivered" | "cancelled" | "returned" | "failed"
+  | "preparing" | "shipped"; // legacy
 
 export interface Shipment {
   id: string;
@@ -1056,6 +1059,183 @@ export interface Shipment {
   created_by: string | null;
   created_at: string;
   updated_at: string;
+  shipping_provider_id: string | null;
+  pickup_address: string | null;
+  delivery_address: string | null;
+  delivery_city_id: string | null;
+  delivery_governorate_id: string | null;
+  weight_kg: number;
+  length_cm: number | null;
+  width_cm: number | null;
+  height_cm: number | null;
+  cod_amount: number;
+  shipping_fee: number;
+  provider_fee: number;
+  pickup_id: string | null;
+  cod_settlement_id: string | null;
+  estimated_delivery_date: string | null;
+  failure_reason: string | null;
+  delivery_attempts: number;
+  shipping_provider?: ShippingProvider | null;
+  delivery_city?: City | null;
+  delivery_governorate?: Governorate | null;
+  events?: ShipmentEvent[];
+}
+
+// ---- Phase 17 Shipping & Logistics types ----
+
+export interface ShippingZone {
+  id: string;
+  name: string;
+  name_ar: string | null;
+  country_id: string;
+  governorate_ids: string[];
+  is_active: boolean;
+  created_at: string;
+  updated_at: string;
+  country?: Country | null;
+}
+
+export type ShippingRuleType = "weight" | "quantity" | "order_value" | "flat" | "free";
+
+export interface ShippingRateRule {
+  id: string;
+  name: string;
+  shipping_provider_id: string | null;
+  shipping_zone_id: string | null;
+  governorate_id: string | null;
+  rule_type: ShippingRuleType;
+  min_value: number;
+  max_value: number | null;
+  base_cost: number;
+  cost_per_unit: number;
+  cod_fee: number;
+  is_active: boolean;
+  priority: number;
+  factory_id: string | null;
+  merchant_id: string | null;
+  created_at: string;
+  updated_at: string;
+  shipping_provider?: ShippingProvider | null;
+  shipping_zone?: ShippingZone | null;
+  governorate?: Governorate | null;
+}
+
+export interface ShipmentEvent {
+  id: string;
+  shipment_id: string;
+  status: ShipmentStatus;
+  previous_status: ShipmentStatus | null;
+  description: string | null;
+  location: string | null;
+  actor_id: string | null;
+  actor_role: string | null;
+  source: "manual" | "webhook" | "system";
+  metadata: Record<string, unknown>;
+  created_at: string;
+}
+
+export interface ShippingLabel {
+  id: string;
+  shipment_id: string;
+  label_number: string;
+  barcode: string;
+  qr_payload: string | null;
+  format: "pdf" | "zpl" | "png";
+  layout: Record<string, unknown>;
+  printed_by: string | null;
+  printed_at: string | null;
+  reprint_count: number;
+  created_at: string;
+  updated_at: string;
+}
+
+export type PickupStatus = "requested" | "scheduled" | "driver_assigned" | "picked_up" | "cancelled" | "failed";
+
+export interface Pickup {
+  id: string;
+  pickup_number: string;
+  shipping_provider_id: string | null;
+  factory_id: string | null;
+  merchant_id: string | null;
+  pickup_address: string;
+  pickup_city_id: string | null;
+  scheduled_date: string;
+  time_window_start: string | null;
+  time_window_end: string | null;
+  driver_name: string | null;
+  driver_phone: string | null;
+  vehicle_plate: string | null;
+  status: PickupStatus;
+  shipment_ids: string[];
+  notes: string | null;
+  created_by: string | null;
+  created_at: string;
+  updated_at: string;
+  shipping_provider?: ShippingProvider | null;
+  pickup_city?: City | null;
+}
+
+export type CodSettlementStatus = "pending" | "partially_collected" | "collected" | "returned" | "failed";
+
+export interface CodSettlement {
+  id: string;
+  settlement_number: string;
+  shipping_provider_id: string | null;
+  factory_id: string | null;
+  merchant_id: string | null;
+  period_start: string;
+  period_end: string;
+  total_cod_amount: number;
+  collected_amount: number;
+  provider_fee: number;
+  net_payable: number;
+  status: CodSettlementStatus;
+  settled_at: string | null;
+  notes: string | null;
+  created_by: string | null;
+  created_at: string;
+  updated_at: string;
+  shipping_provider?: ShippingProvider | null;
+  items?: CodSettlementItem[];
+}
+
+export type CodItemStatus = "pending" | "collected" | "returned" | "failed";
+
+export interface CodSettlementItem {
+  id: string;
+  cod_settlement_id: string;
+  shipment_id: string;
+  order_type: OrderModuleType;
+  order_id: string;
+  cod_amount: number;
+  shipping_fee: number;
+  provider_fee: number;
+  status: CodItemStatus;
+  collected_at: string | null;
+  created_at: string;
+}
+
+export interface ShippingDashboardStats {
+  total_shipments: number;
+  in_transit: number;
+  delivered: number;
+  failed: number;
+  returned: number;
+  cod_pending: number;
+  shipping_revenue: number;
+  shipping_cost: number;
+  delivery_success_rate: number;
+  avg_delivery_time_hours: number;
+  provider_performance: Array<{
+    provider_id: string;
+    provider_name: string;
+    total: number;
+    delivered: number;
+    failed: number;
+    success_rate: number;
+    avg_time_hours: number;
+  }>;
 }
 
 export type CustomerInvoiceStatus = "issued" | "paid" | "void" | "overdue";
