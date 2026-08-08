@@ -21,20 +21,32 @@ const BUYER_TYPES: BuyerType[] = ["merchant", "customer", "dropshipper", "wholes
 const statusTone = (s: OrderStatus): "warning" | "primary" | "accent" | "success" | "error" | "neutral" =>
   s === "delivered" ? "success" : s === "cancelled" ? "error" : s === "pending" ? "warning" : s === "shipped" ? "accent" : "primary";
 
-const SHIPMENT_STATUS_TONE: Record<ShipmentStatus, "primary" | "accent" | "success" | "error"> = {
+const SHIPMENT_STATUS_TONE: Record<ShipmentStatus, "primary" | "accent" | "success" | "error" | "warning" | "neutral"> = {
+  pending: "warning",
+  ready: "primary",
+  picked_up: "primary",
+  in_transit: "accent",
+  out_for_delivery: "accent",
+  delivered: "success",
+  cancelled: "neutral",
+  returned: "warning",
+  failed: "error",
   preparing: "primary",
   shipped: "accent",
-  in_transit: "accent",
-  delivered: "success",
-  failed: "error",
 };
 
 const SHIPMENT_STATUS_KEY: Record<ShipmentStatus, string> = {
+  pending: "order.shipmentPending",
+  ready: "order.shipmentReady",
+  picked_up: "order.shipmentPickedUp",
+  in_transit: "order.shipmentInTransit",
+  out_for_delivery: "order.shipmentOutForDelivery",
+  delivered: "order.shipmentDelivered",
+  cancelled: "order.shipmentCancelled",
+  returned: "order.shipmentReturned",
+  failed: "order.shipmentFailed",
   preparing: "order.shipmentPreparing",
   shipped: "order.shipmentShipped",
-  in_transit: "order.shipmentInTransit",
-  delivered: "order.shipmentDelivered",
-  failed: "order.shipmentFailed",
 };
 
 interface OrderForm {

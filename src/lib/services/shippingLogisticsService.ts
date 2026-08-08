@@ -343,7 +343,7 @@ export async function fetchShippingDashboardStats(): Promise<ShippingDashboardSt
     .order("created_at", { ascending: false })
     .limit(5000);
 
-  const list = (shipments ?? []) as Array<Shipment & { shipping_provider?: { name: string } | null }>;
+  const list = (shipments ?? []) as unknown as Array<Shipment & { shipping_provider?: { name: string } | null }>;
   const total = list.length;
   const inTransit = list.filter((s) => ["in_transit", "out_for_delivery", "picked_up", "shipped"].includes(s.status)).length;
   const delivered = list.filter((s) => s.status === "delivered").length;
